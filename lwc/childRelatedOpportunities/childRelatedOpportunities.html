@@ -1,0 +1,22 @@
+<template>
+           <table class="slds-table slds-table_cell-buffer slds-table_bordered" >
+            <thead class="slds-theme-shade"> 
+                <th>Id</th>
+                <th>Name</th>
+                <th>Close Date</th>
+                <th>Stage Name</th>
+                <th>&#x1F527;</th>
+            </thead>
+            <tbody>
+                <template for:each={opportunityDetails} for:item="item">
+                    <tr key={item.Id}>
+                        <td>{item.Id}</td>
+                        <td>{item.Name}</td>
+                        <td>{item.CloseDate}</td>
+                        <td>{item.StageName}</td>
+                        <td><button class="slds-button" >Edit</button></td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+</template>

@@ -1,0 +1,90 @@
+<template>
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered" >
+            <thead class="slds-theme-shade"> 
+                <th>Id</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>&#x1F527;</th>
+            </thead>
+            <tbody>
+                <template for:each={contactDetails} for:item="item">
+                    <tr key={item.Id}>
+                        <td>{item.Id}</td>
+                        <td>{item.Name}</td>
+                        <td>{item.Email}</td>
+                        <td><button class="slds-button" >Edit</button></td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+        <div class="slds-text-align_center slds-m-vertical_medium" >
+            <div class="slds-text-heading_medium slds-text-body_bold" >Create New Account</div>
+            <div class="slds-m-top_medium" >
+                <lightning-button label="New" variant="Brand" onclick={handleNewContactModal} ></lightning-button>
+            </div>
+        </div>
+
+
+             <!-- MODAL FOR NEW CONTACT  -->
+        <template if:true={isNewContactModalOpen}>
+            <section
+                role="dialog"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+            >
+            <div
+            class="slds-modal__container"
+            >
+            <header class="slds-modal__header" >
+                <h2 class="slds-text-heading_medium" >
+                    Create New Contact
+                </h2>
+            </header>
+                        <div class="slds-scrollable_x slds-p-around_medium slds-modal__content" >
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input type="text" label="First Name" onchange={handleChange} name="FirstName"></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input type="text" label="Last Name" onchange={handleChange} name="LastName"></lightning-input>
+                                </div>
+                            </div>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input type="text" label="Phone" onchange={handleChange} name="Phone"></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input type="text" label="Email" onchange={handleChange} name="Email"></lightning-input>
+                                </div>
+                            </div>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <label for="Account" class="slds-form-element__label">Account</label>
+                                       <div class="slds-input-has-icon slds-input-has-icon_left">
+
+                                            <lightning-icon
+                                                icon-name="standard:account"
+                                                size="x-small"
+                                                class="slds-input__icon slds-input__icon_left">
+                                            </lightning-icon>
+                                            <input 
+                                                type="text"
+                                                name="Account"
+                                                value={accountName}
+                                                onchange={handleChange}
+                                                class="slds-input slds-border slds-border_all"
+                                                placeholder="Search Account"
+                                                readonly />
+                                            
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            <footer class="slds-modal__footer" >
+                <button class="slds-button slds-button_neutral" onclick={closeModal} >Close</button>
+                <button class="slds-button slds-button_brand" onclick={handleCreateNewContact} >Create</button>
+            </footer>
+        </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" ></div>
+     </template>  
+</template>

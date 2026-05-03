@@ -1,0 +1,202 @@
+<template>
+    <lightning-card title="Account Record List" >
+        <div class="slds-text-align_right slds-p-horizontal_medium">
+            <div class="slds-button-group">
+                <button class="slds-button slds-button_neutral" onclick={handleNewAccountModel}>New</button>
+                <button class="slds-button slds-button_neutral" onclick={handleDeleteSelectedItems}>Delete</button>
+            </div>
+        </div>
+        <!-- MODAL FOR NEW ACCOUNT  -->
+        <template if:true={isNewAccountModalOpen}>
+            <section
+                role="dialog"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+            >
+            <div
+            class="slds-modal__container"
+            >
+            <header class="slds-modal__header" >
+                <h2 class="slds-text-heading_medium" >
+                    Create New Account
+                </h2>
+            </header>
+                        <div class="slds-scrollable_x slds-p-around_medium slds-modal__content" >
+                            <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input type="text" label="Account Name" required="true" onchange={handleChange} name="Name"></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox  label="Rating" value={ratingValue} placeholder={ratingValue} options={ratingOptions} onchange={handleChange} name="Rating"></lightning-combobox>
+                            </div>
+                            </div>
+                            <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox  label="Type" value={typeValue} placeholder={typeValue} options={typeOptions} onchange={handleChange} name="Type"></lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input type="text" label="Phone" onchange={handleChange} name="Phone"></lightning-input>
+                            </div>
+                            </div>
+                        </div>
+            <footer class="slds-modal__footer" >
+                <button class="slds-button slds-button_neutral" onclick={closeModal} >Close</button>
+                <button class="slds-button slds-button_brand" onclick={handleCreateNewAccount} >Create</button>
+            </footer>
+        </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" ></div>
+     </template>  
+
+        <!-- MODAL FOR DELETE CONFIRMATION OF ACCOUNTS  -->
+        <template if:true={isSelectedDeleteAccountModalOpen}>
+            <section
+                role="dialog"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+            >
+            <div
+            class="slds-modal__container"
+            >
+            <header class="slds-modal__header" >
+                <h2 class="slds-text-heading_medium" >
+                    Delete Selected Accounts
+                </h2>
+            </header>
+                        <div class="slds-p-around_medium slds-modal__content" >
+                            <div>Are you sure you want to delete Selected Items</div>
+                        </div>
+            <footer class="slds-modal__footer" >
+                <button class="slds-button slds-button_neutral" onclick={closeModal} >Close</button>
+                <button class="slds-button slds-button_destructive" onclick={finalDeleteAccountRecords} >Delete</button>
+            </footer>
+        </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" ></div>
+     </template>  
+
+        <div class="slds-scrollable_x slds-p-around_medium" >
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered" >
+                <thead class="slds-theme-shade" >
+                    <tr class="slds-line-height_reset" >
+                        <th>Select</th>
+                        <th >Id</th>
+                        <th>Name</th>
+                        <th>Related Contacts</th>
+                        <th>Related Opportunities</th>
+                         <th class="slds-text-heading_medium" ></th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={allAccountRecords} for:item="item" >
+                        <tr key={item.Id}>
+                            <td><lightning-input class="" onchange={saveIdHandler} data-id={item.Id} type="checkbox" ></lightning-input></td>
+                            <td>{item.Id}</td>
+                            <td>{item.Name}</td>
+                            <td><button class="slds-button slds-button_brand" data-id={item.Id} data-name={item.Name} onclick={openContactModal} >Contact</button></td>
+                            <td><button class="slds-button slds-button_brand" data-id={item.Id} data-name={item.Name} onclick={openOpportunityModal} >Opportunity</button></td>
+                            <td class="slds-text-align_center slds-align-middle ">
+                                <div>
+                                    <lightning-button-menu alternative-text="Show menu" menu-alignment="auto" >
+                                        <lightning-menu-item label="Edit" onclick={openEditAccountModal} data-id={item.Id} data-name={item.Name} ></lightning-menu-item>
+                                        <lightning-menu-item label="Delete" onclick={openEditAccountModal} data-id={item.Id} data-name={item.Name}></lightning-menu-item>
+                                    </lightning-button-menu>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+    <!-- MODAL FOR EDIT ACCOUNT  -->
+        <template if:true={isEditAccountModalOpen}>
+            <section
+                role="dialog"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+            >
+            <div
+            class="slds-modal__container"
+            >
+            <header class="slds-modal__header" >
+                <h2 class="slds-text-heading_medium" >
+                    Edit Account: {selectedAccountName}
+                </h2>
+            </header>
+                            <div class="slds-scrollable_x slds-p-around_medium slds-modal__content" >
+                            <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input type="text" label="Account Name" required="true" onchange={handleChange} name="Name" value={accountForm.Name}></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox  label="Rating" value={accountForm.Rating} placeholder={ratingValue} options={ratingOptions} onchange={handleChange} name="Rating"></lightning-combobox>
+                            </div>
+                            </div>
+                            <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox  label="Type" value={accountForm.Type} placeholder={typeValue} options={typeOptions} onchange={handleChange} name="Type"></lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input type="text" label="Phone" onchange={handleChange} name="Phone"  value={accountForm.Phone}></lightning-input>
+                            </div>
+                            </div>
+                        </div>
+            <footer class="slds-modal__footer" >
+                <button class="slds-button slds-button_neutral" onclick={closeModal} >Close</button>
+                <button class="slds-button slds-button_brand" onclick={handleUpdateEditAccount} >Update</button>
+            </footer>
+        </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" ></div>
+     </template>  
+
+    <!-- MODAL FOR RELATED CONTACTS  -->
+        <template if:true={isContactModalOpen}>
+            <section
+                role="dialog"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+            >
+            <div
+            class="slds-modal__container"
+            >
+            <header class="slds-modal__header" >
+                <h2 class="slds-text-heading_medium" >
+                    Contacts for {selectedAccountName}
+                </h2>
+            </header>
+                        <div class="slds-scrollable_x slds-p-around_medium slds-modal__content" >
+                            <c-child-related-contacts accid = {selectedAccountId} ></c-child-related-contacts>
+                        </div>
+            <footer class="slds-modal__footer" >
+                <button class="slds-button slds-button_neutral" onclick={closeModal} >Close</button>
+            </footer>
+        </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" ></div>
+        </template>
+
+        <!-- MODAL FOR RELATED OPPORTUNITIES  -->
+        <template if:true={isOpportunityModalOpen}>
+            <section
+                role="dialog"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+            >
+            <div
+            class="slds-modal__container "
+            >
+            <header class="slds-modal__header" >
+                <h2 class="slds-text-heading_medium" >
+                    Contacts for {selectedAccountName}
+                </h2>
+            </header>
+                        <div class="slds-scrollable_x slds-p-around_medium slds-modal__content" >
+                            <c-child-related-opportunities accid = {selectedAccountId} ></c-child-related-opportunities>
+                        </div>
+            <footer class="slds-modal__footer" >
+                <button class="slds-button slds-button_neutral" onclick={closeModal} >Close</button>
+            </footer>
+        </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" ></div>
+        </template>
+    </lightning-card>
+</template>
